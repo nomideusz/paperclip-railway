@@ -16,10 +16,11 @@ ENV PAPERCLIP_DEPLOYMENT_EXPOSURE=public \
 # release of the same major in its place. A newer PAPERCLIP_VERSION keeps its own
 # Node.js; the build stops if that one is affected (26 needs 26.15.1 for
 # CVE-2026-143945).
-RUN --mount=type=bind,from=node,source=/usr/local/bin/node,target=/mnt/node \
-    if node -e 'const [a, b] = process.versions.node.split("."); process.exit(a == 24 && b < 24 ? 0 : 1)'; then \
-      install -m 755 /mnt/node /usr/local/bin/node; \
+COPY --from=node /usr/local/bin/node /opt/railway/node
+RUN if node -e 'const [a, b] = process.versions.node.split("."); process.exit(a == 24 && b < 24 ? 0 : 1)'; then \
+      install -m 755 /opt/railway/node /usr/local/bin/node; \
     fi \
+    && rm /opt/railway/node \
     && node -e 'const [a, b, c] = process.versions.node.split(".").map(Number); \
       const ok = (a === 24 && b >= 24) || (a === 26 && (b > 15 || (b === 15 && c >= 1))) || a > 26; \
       console.log("Node.js", process.version, ok ? "ok" : "is affected by a known hole: set PAPERCLIP_VERSION to another release"); \
